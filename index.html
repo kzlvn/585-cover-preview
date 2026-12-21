@@ -38,7 +38,11 @@
     </section>
     <section id="cover-4">
       <canvas data-cover="blind" tabindex="0" role="button" aria-expanded="false"
-        aria-label="Золотая звезда на белой бумаге с ромбовидным слепым тиснением. Потяните для поворота, нажмите для раскрытия."></canvas>
+        aria-label="Золотая звезда на белой бумаге с ромбовидным вдавленным тиснением. Потяните для поворота, нажмите для раскрытия."></canvas>
+    </section>
+    <section id="cover-5">
+      <canvas data-cover="raised" tabindex="0" role="button" aria-expanded="false"
+        aria-label="Золотая звезда на белой бумаге с ромбовидным выпуклым тиснением. Потяните для поворота, нажмите для раскрытия."></canvas>
     </section>
   </main>
   <script>/*!
@@ -3926,7 +3930,7 @@ void main() {
 
   float relief(vec2 uv) {
     vec3 ink = texture2D(stamp, uv).rgb;
-    return ink.g * (blindLattice ? -.36 : .26) + ink.r * .55;
+    return ink.g * (blindLattice ? -.205 : .26) + ink.r * .55;
   }
   float band(float n, float centre, float width) {
     return exp(-pow(abs((n-centre)/width),2.));
@@ -3974,7 +3978,7 @@ void main() {
       vec3 halfVector = normalize(rake+normalize(vEye));
       float sheen = pow(max(dot(normal,halfVector),0.),24.);
       float flatSheen = pow(max(dot(plane,halfVector),0.),24.);
-      paperRelief = edge*(.44+.27*grazing) - ink.g*(.047+.026*grazing)
+      paperRelief = edge*(.44+.27*grazing) - ink.g*(.023+.014*grazing)
                     + .12*max(sheen-flatSheen,0.);
     }
     vec3 paper = vec3(1.,.996,.984)*face + paperRelief;
@@ -3999,7 +4003,7 @@ void main() {
     }
     gl_FragColor = vec4(result,1.);
   }
-`;function ph(i,e,t,n){let s=new Yt,r=new Fi,a=i/2,o=e/2,l=.006;r.moveTo(-a+l,-o),r.lineTo(a-l,-o),r.quadraticCurveTo(a,-o,a,-o+l),r.lineTo(a,o-l),r.quadraticCurveTo(a,o,a-l,o),r.lineTo(-a+l,o),r.quadraticCurveTo(-a,o,-a,o-l),r.lineTo(-a,-o+l),r.quadraticCurveTo(-a,-o,-a+l,-o);let c=new bs(r,{depth:.0026,bevelSegments:3,bevelSize:4e-4,bevelThickness:35e-5,curveSegments:5});c.translate(0,0,-.0013);let h=new Es({color:16776695,emissive:7368296,roughness:.9});s.add(new yt(c,h));let u=new gn(i,e);for(let d of[!0,!1]){let p=n&&d,g=new Ct({vertexShader:wg,fragmentShader:Ag,uniforms:{...t,printed:{value:p},dimensions:{value:new de(i,e)}}}),v=new yt(p?new gn(i,e,192,192):u,g);v.position.z=d?.0018:-.0018,d||(v.rotation.y=Math.PI),s.add(v)}return s}function mh(i,e,t){let n=e?1:1.5,s=e?1.5:1,r=new Ui(fh());r.wrapS=r.wrapT=Ei;let{canvas:a,dieScale:o}=uh(e,t),l=new Ui(a),c=new fs(dh(),dt,dt,Rt,Nn);c.flipY=!0,c.minFilter=c.magFilter=Ft,c.needsUpdate=!0;let h=new Yt,u={grain:{value:r},stamp:{value:l},dieSlopes:{value:c},dieScale:{value:o},textureStrength:{value:t==="minimal"?1.12:1},blindLattice:{value:t==="blind"}},d=ph(n,s,u,!1),p=ph(n,s,u,!0),g=new Yt,v=e?n/2:s/2,m=e?"x":"y";g.position[m]=-v,p.position[m]=v,p.position.z=.00205,d.position.z=-.00205,g.add(p),h.add(d,g),i.add(h);let f=new de(n,s),w=new yt(new gn(5,5),new Ct({transparent:!0,depthWrite:!1,uniforms:{shape:{value:f}},vertexShader:`varying vec2 p;
+`;function ph(i,e,t,n){let s=new Yt,r=new Fi,a=i/2,o=e/2,l=.006;r.moveTo(-a+l,-o),r.lineTo(a-l,-o),r.quadraticCurveTo(a,-o,a,-o+l),r.lineTo(a,o-l),r.quadraticCurveTo(a,o,a-l,o),r.lineTo(-a+l,o),r.quadraticCurveTo(-a,o,-a,o-l),r.lineTo(-a,-o+l),r.quadraticCurveTo(-a,-o,-a+l,-o);let c=new bs(r,{depth:.0026,bevelSegments:3,bevelSize:4e-4,bevelThickness:35e-5,curveSegments:5});c.translate(0,0,-.0013);let h=new Es({color:16776695,emissive:7368296,roughness:.9});s.add(new yt(c,h));let u=new gn(i,e);for(let d of[!0,!1]){let p=n&&d,g=new Ct({vertexShader:wg,fragmentShader:Ag,uniforms:{...t,printed:{value:p},dimensions:{value:new de(i,e)}}}),v=new yt(p?new gn(i,e,192,192):u,g);v.position.z=d?.0018:-.0018,d||(v.rotation.y=Math.PI),s.add(v)}return s}function mh(i,e,t){let n=e?1:1.5,s=e?1.5:1,r=new Ui(fh());r.wrapS=r.wrapT=Ei;let{canvas:a,dieScale:o}=uh(e,t==="raised"?"blind":t),l=new Ui(a),c=new fs(dh(),dt,dt,Rt,Nn);c.flipY=!0,c.minFilter=c.magFilter=Ft,c.needsUpdate=!0;let h=new Yt,u={grain:{value:r},stamp:{value:l},dieSlopes:{value:c},dieScale:{value:o},textureStrength:{value:t==="minimal"?1.12:1},blindLattice:{value:t==="blind"}},d=ph(n,s,u,!1),p=ph(n,s,u,!0),g=new Yt,v=e?n/2:s/2,m=e?"x":"y";g.position[m]=-v,p.position[m]=v,p.position.z=.00205,d.position.z=-.00205,g.add(p),h.add(d,g),i.add(h);let f=new de(n,s),w=new yt(new gn(5,5),new Ct({transparent:!0,depthWrite:!1,uniforms:{shape:{value:f}},vertexShader:`varying vec2 p;
       void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform vec2 shape;
       varying vec2 p;
       float shade(vec2 pos,float softness){
