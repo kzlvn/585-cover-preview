@@ -3926,7 +3926,7 @@ void main() {
 
   float relief(vec2 uv) {
     vec3 ink = texture2D(stamp, uv).rgb;
-    return ink.g * .26 + ink.r * .55;
+    return ink.g * (blindLattice ? -.36 : .26) + ink.r * .55;
   }
   float band(float n, float centre, float width) {
     return exp(-pow(abs((n-centre)/width),2.));
@@ -3940,6 +3940,8 @@ void main() {
     float pulp = texture2D(grain,q*.19).r-.5;
     float grainHeight = fleck*.69 + fibre*.46 + pulp*.14;
     vec2 stepUV = 1. / (dimensions*${oi}.);
+    // Measure both sides of the groove even when the paper is foreshortened.
+    if (blindLattice) stepUV = max(stepUV*1.35, fwidth(vUV)*.56);
     vec2 dx = vec2(stepUV.x,0.), dy = vec2(0.,stepUV.y);
     vec2 bevel = vec2(0.);
     if (printed) {
@@ -3957,9 +3959,20 @@ void main() {
     float diffuse = dot(plane,light);
     float tooth = grainHeight*.104 + (dFdx(grainHeight)-dFdy(grainHeight))*.027;
     float face = .909 + diffuse*.083 + dot(p,vec2(-.032,.044)) + tooth*textureStrength;
-    // Raking light across both diagonals keeps the white-on-white lattice visible.
-    float paperRelief = blindLattice ? dot(normal-plane, normalize(vec3(-.2,1.,.38))) : sculpt;
-    vec3 paper = vec3(1.,.996,.984)*face + paperRelief*.54 - ink.g*.021;
+    float paperRelief = sculpt*.54 - ink.g*.021;
+    if (blindLattice && printed && ink.r == 0.) {
+      vec3 rake = normalize(vec3(-.32,1.,.57));
+      float edge = dot(normal-plane, rake);
+      float grazing = 1. - clamp(dot(plane,rake),0.,1.);
+      // The pressed floor traps light. Compressed fibres on the opposite
+      // lip pick up a narrow sheen as the sheet turns under the softbox.
+      vec3 halfVector = normalize(rake+normalize(vEye));
+      float sheen = pow(max(dot(normal,halfVector),0.),24.);
+      float flatSheen = pow(max(dot(plane,halfVector),0.),24.);
+      paperRelief = edge*(.44+.27*grazing) - ink.g*(.047+.026*grazing)
+                    + .12*max(sheen-flatSheen,0.);
+    }
+    vec3 paper = vec3(1.,.996,.984)*face + paperRelief;
     float recess = max(0.,texture2D(stamp,vUV+vec2(-.002,.003)/dimensions).r-ink.r);
     if (printed) paper -= recess*.21;
 
