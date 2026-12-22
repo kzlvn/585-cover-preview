@@ -37,7 +37,7 @@ export function createCoverIntro(renderer, reduced) {
     scale=coverScale(camera,mobile.matches);
     // A continuous corner extends farther along each side than a circular arc.
     const span=camera.getViewSize(camera.position.z,new THREE.Vector2());
-    const extent=1.42*8*span.y/(height*scale);
+    const extent=1.42*18*span.y/(height*scale);
     if (!card || portrait!==mobile.matches) {
       card?.dispose();
       portrait=mobile.matches;
@@ -49,6 +49,7 @@ export function createCoverIntro(renderer, reduced) {
     }
     card.setCornerExtent(extent);
     lastTime=0;
+    return extent;
   }
 
   function draw(now) {

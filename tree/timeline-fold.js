@@ -73,12 +73,6 @@ export function createBookFold(scene,renderer,camera,recipientView=false){
  const key=new THREE.DirectionalLight('#fff2d9',1.7);key.position.set(-3,3,12);scene.add(key);
  const rim=new THREE.DirectionalLight('#e0e8ef',.6);rim.position.set(6,4,-8);scene.add(rim);
 
- function roundedStock(w,d,t,mat){
-  const shape=paperOutline(w,d,.15);
-  const geo=new THREE.ExtrudeGeometry(shape,{depth:t,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:.001,bevelThickness:.001,curveSegments:16});
-  geo.rotateX(-Math.PI/2);geo.translate(0,-t/2,0);
-  return new THREE.Mesh(geo,mat);
- }
  // One sheet folded once: two thin halves, with no boards or page stack.
  const width=6.5,depth=9.8,thickness=.012,stockOffset=-.02;
  const coverFace=new THREE.Group();
@@ -86,25 +80,38 @@ export function createBookFold(scene,renderer,camera,recipientView=false){
  coverFace.scale.setScalar(width);
  coverFace.rotation.set(Math.PI/2,0,Math.PI/2);
  coverFace.position.set(-width/2,stockOffset-thickness/2-.0012,0);
- leaves.forEach((leaf,i)=>{
-  const cz=(i?1:-1)*width/2;
+ const panels=leaves.map((leaf,i)=>{
   leaf.name=i?'CARD • back half':'CARD • front half';
-  const cover=roundedStock(width,depth,thickness,[stock,edge,inner]);
-  const normals=cover.geometry.attributes.normal;
+  const panel=new THREE.Mesh(undefined,[stock,edge,inner]);
+  panel.position.set((i?1:-1)*width/2,stockOffset,0);
+  leaf.add(panel);
+  return panel;
+ });
+ let currentExtent;
+ function setCornerExtent(extent=.15/width){
+  if(currentExtent===extent)return;
+  currentExtent=extent;
+  const shape=paperOutline(width,depth,width*extent);
+  const geometry=new THREE.ExtrudeGeometry(shape,{depth:thickness,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:.001,bevelThickness:.001,curveSegments:16});
+  geometry.rotateX(-Math.PI/2);
+  geometry.translate(0,-thickness/2,0);
+  const normals=geometry.attributes.normal;
   const facesByMaterial=[[],[],[]];
   for(let v=0;v<normals.count;v+=3){
    const normalY=normals.getY(v);
    facesByMaterial[normalY>.5?2:normalY<-.5?0:1].push(v,v+1,v+2);
   }
-  cover.geometry.setIndex(facesByMaterial.flat());
-  cover.geometry.clearGroups();
+  geometry.setIndex(facesByMaterial.flat());
+  geometry.clearGroups();
   let first=0;
   facesByMaterial.forEach((faces,material)=>{
-   cover.geometry.addGroup(first,faces.length,material);
+   geometry.addGroup(first,faces.length,material);
    first+=faces.length;
   });
-  cover.position.set(cz,stockOffset,0);leaf.add(cover);
- });
+  const previous=new Set(panels.map(panel=>panel.geometry));
+  for(const panel of panels)panel.geometry=geometry;
+  for(const old of previous)old.dispose();
+ }
  leaves[0].add(coverFace);
  // Ground contact is deliberately independent of the opening leaves.
  const shadowUniforms={uOpen:open,uDark:{value:0}};
@@ -123,7 +130,7 @@ export function createBookFold(scene,renderer,camera,recipientView=false){
  ${recipientView ? 'gl_FragColor.rgb=mix(vec3(.91,.855,.8),gl_FragColor.rgb,uDark);' : ''}
  }` }));backdrop.frustumCulled=false;backdrop.renderOrder=-10000;scene.add(backdrop);
 
- return {rig,surface,material,coverFace,
+ return {rig,surface,material,coverFace,setCornerExtent,
   update(amount,yaw,pitch=0,show=false,warm=0,dark=0,roll=0){
    open.value=amount;backdropUniform.value=dark;shadowUniforms.uDark.value=dark;document.documentElement.style.setProperty('--intro-alpha',String(1-dark));visible.value=show?1:0;shadow.position.y=.62*(1-amount)-.05;
    ambient.intensity=THREE.MathUtils.lerp(1.2,.18,amount);key.intensity=THREE.MathUtils.lerp(2.5,.22,amount);rim.intensity=THREE.MathUtils.lerp(.6,.12,amount);

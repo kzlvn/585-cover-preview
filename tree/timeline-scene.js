@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createCoverIntro} from './cover/intro.js?v=9';
+import {createCoverIntro} from './cover/intro.js?v=11';
 import {GLTFLoader} from './vendor/585_GLTFLoader.js';
 import {DRACOLoader} from './vendor/585_DRACOLoader.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
@@ -11,7 +11,7 @@ import {createSnowfall} from './snowfall.js?v=9';
 import {createTreeTopStar} from './tree-star.js?v=80';
 import {loadReferenceLighting} from './reference-lighting.js?v=80';
 import {createReferenceBulbs} from './reference-bulbs.js?v=80';
-import {createBookFold,splitSpine} from './timeline-fold.js?v=125';
+import {createBookFold,splitSpine} from './timeline-fold.js?v=126';
 
 const $=id=>document.getElementById(id),stage=$('stage'),play=$('play-scene'),light=$('light');
 const paperComposition=window.postcardComposition;
@@ -226,7 +226,7 @@ function setWarm(on){
 
 function resize(){
  const w=stage.clientWidth,h=stage.clientHeight;
- coverIntro?.resize(w,h);
+ bookFold.setCornerExtent(coverIntro?.resize(w,h));
  frameScene(w,h);
  const ratio=Math.min(Math.max(devicePixelRatio,1),1.75,Math.sqrt(4000000/Math.max(1,w*h)));
  renderer.setPixelRatio(ratio);composer?.setPixelRatio(ratio);renderer.setSize(w,h);composer?.setSize(w,h);bookFold?.update(diagnostics.phase==='waiting'?Math.max(state.open,hover.open):state.open,state.yaw,state.pitch,state.motion>0||diagnostics.phase==='complete',state.warm,state.dark,diagnostics.phase==='waiting'?hover.roll:state.roll);requestDraw();
