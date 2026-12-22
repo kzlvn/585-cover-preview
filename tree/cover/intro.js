@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createWhiteCard,createStudio,coverScale} from './card.js?v=3';
+import {createWhiteCard,createStudio,coverScale} from './card.js?v=4';
 
 export function createCoverIntro(renderer, reduced) {
   const {scene,camera}=createStudio();
@@ -32,18 +32,22 @@ export function createCoverIntro(renderer, reduced) {
   let card,portrait,scale,lastTime=0,clock=0;
 
   function resize(width,height) {
+    camera.aspect=width/height;
+    camera.updateProjectionMatrix();
+    scale=coverScale(camera,mobile.matches);
+    // A continuous corner extends farther along each side than a circular arc.
+    const span=camera.getViewSize(camera.position.z,new THREE.Vector2());
+    const extent=1.42*8*span.y/(height*scale);
     if (!card || portrait!==mobile.matches) {
       card?.dispose();
       portrait=mobile.matches;
-      card=createWhiteCard(scene,portrait,'blind');
+      card=createWhiteCard(scene,portrait,'blind',extent);
       surface.geometry=card.printedFace.geometry;
       surface.material=card.printedFace.material;
       shade.geometry=card.shadow.geometry;
       shade.material=card.shadow.material;
     }
-    camera.aspect=width/height;
-    camera.updateProjectionMatrix();
-    scale=coverScale(camera,portrait);
+    card.setCornerExtent(extent);
     lastTime=0;
   }
 

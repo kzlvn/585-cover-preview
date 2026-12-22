@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {paperOutline} from './cover/card.js?v=4';
 
 // One folded sheet. Only terrain follows the centre crease; moving cutouts stay rigid.
 // The original tree hinge, two local Z folds and garland morphs are preserved.
@@ -73,11 +74,7 @@ export function createBookFold(scene,renderer,camera,recipientView=false){
  const rim=new THREE.DirectionalLight('#e0e8ef',.6);rim.position.set(6,4,-8);scene.add(rim);
 
  function roundedStock(w,d,t,mat){
-  const shape=new THREE.Shape(),r=.075,x=-w/2,z=-d/2;
-  shape.moveTo(x+r,z);shape.lineTo(x+w-r,z);shape.quadraticCurveTo(x+w,z,x+w,z+r);
-  shape.lineTo(x+w,z+d-r);shape.quadraticCurveTo(x+w,z+d,x+w-r,z+d);
-  shape.lineTo(x+r,z+d);shape.quadraticCurveTo(x,z+d,x,z+d-r);
-  shape.lineTo(x,z+r);shape.quadraticCurveTo(x,z,x+r,z);
+  const shape=paperOutline(w,d,.15);
   const geo=new THREE.ExtrudeGeometry(shape,{depth:t,steps:1,bevelEnabled:true,bevelSegments:3,bevelSize:.001,bevelThickness:.001,curveSegments:16});
   geo.rotateX(-Math.PI/2);geo.translate(0,-t/2,0);
   return new THREE.Mesh(geo,mat);

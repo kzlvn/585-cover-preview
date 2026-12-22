@@ -28,7 +28,7 @@ const fragmentShader = `
   uniform bool printed;
   uniform vec2 dimensions;
   uniform mat3 normalMatrix;
-  uniform float dieScale, textureStrength, illumination;
+  uniform float dieScale, textureStrength, illumination, cornerExtent;
   uniform bool blindLattice;
   varying vec2 vUV;
   varying vec3 vEye;
@@ -42,6 +42,9 @@ const fragmentShader = `
   }
   void main() {
     vec2 p = (vUV-.5)*dimensions;
+    // Match the cubic superellipse of the paper edge on both printed faces.
+    vec2 corner = max(vec2(0.),abs(p)-dimensions*.5+cornerExtent);
+    if (dot(corner*corner,corner) > cornerExtent*cornerExtent*cornerExtent) discard;
     vec2 q = p*3.35;
     vec3 ink = printed ? texture2D(stamp,vUV).rgb : vec3(0.);
     float fleck = texture2D(grain,q).r-.5;
@@ -140,25 +143,38 @@ function createCoverFace(print, width, height, printed) {
   return new THREE.Mesh(geometry,material);
 }
 
-function sheet(width, height, print, printed) {
-  const panel = new THREE.Group();
-  const outline = new THREE.Shape();
-  const x = width/2, y = height/2, r = .006;
-  outline.moveTo(-x+r,-y);
-  outline.lineTo(x-r,-y);
-  outline.quadraticCurveTo(x,-y,x,-y+r);
-  outline.lineTo(x,y-r);
-  outline.quadraticCurveTo(x,y,x-r,y);
-  outline.lineTo(-x+r,y);
-  outline.quadraticCurveTo(-x,y,-x,y-r);
-  outline.lineTo(-x,-y+r);
-  outline.quadraticCurveTo(-x,-y,-x+r,-y);
+export function paperOutline(width,height,extent) {
+  const outline=new THREE.Shape();
+  for(let corner=0;corner<4;corner++){
+    const sx=corner===0 || corner===3 ? 1 : -1;
+    const sy=corner<2 ? 1 : -1;
+    for(let i=0;i<=12;i++){
+      const angle=(corner+i/12)*Math.PI/2;
+      const x=sx*(width/2-extent)+extent*Math.cbrt(Math.cos(angle));
+      const y=sy*(height/2-extent)+extent*Math.cbrt(Math.sin(angle));
+      if(corner===0 && i===0)outline.moveTo(x,y);
+      else outline.lineTo(x,y);
+    }
+  }
+  outline.closePath();
+  return outline;
+}
+
+function paperSlab(width,height,extent) {
+  const outline=paperOutline(width,height,extent);
   const slab = new THREE.ExtrudeGeometry(outline,{
     depth:.0026, bevelSegments:3, bevelSize:.0004, bevelThickness:.00035, curveSegments:5
   });
   slab.translate(0,0,-.0013);
+  return slab;
+}
+
+function sheet(width, height, print, printed) {
+  const panel=new THREE.Group();
+  const slab=paperSlab(width,height,print.cornerExtent.value);
   const edge = new THREE.MeshStandardMaterial({color:0xfffdf7,emissive:0x706e68,roughness:.9});
-  panel.add(new THREE.Mesh(slab,edge));
+  panel.userData.stock=new THREE.Mesh(slab,edge);
+  panel.add(panel.userData.stock);
   for (const front of [true,false]) {
     const face = createCoverFace(print,width,height,printed && front);
     face.position.z = front ? .0018 : -.0018;
@@ -169,10 +185,11 @@ function sheet(width, height, print, printed) {
   return panel;
 }
 
-export function createWhiteCard(scene,portrait,variant) {
+export function createWhiteCard(scene,portrait,variant,extent=.006) {
   const width=portrait?1:1.5, height=portrait?1.5:1;
   const rig = new THREE.Group();
   const print = createCoverPrint(portrait,variant);
+  print.cornerExtent={value:extent};
   const base = sheet(width,height,print,false);
   const front = sheet(width,height,print,true);
   const hinge = new THREE.Group();
@@ -207,6 +224,16 @@ export function createWhiteCard(scene,portrait,variant) {
   shadow.position.z=-.006;
   rig.add(shadow);
 
+  function setCornerExtent(value) {
+    if(print.cornerExtent.value===value)return;
+    print.cornerExtent.value=value;
+    for(const panel of [front,base]){
+      const stock=panel.userData.stock;
+      stock.geometry.dispose();
+      stock.geometry=paperSlab(width,height,value);
+    }
+  }
+
   function pose(open, yaw, pitch, scale) {
     rig.scale.setScalar(scale);
     rig.rotation.set(pitch, yaw, (portrait ? -.055 : .069)*(1-open));
@@ -226,7 +253,7 @@ export function createWhiteCard(scene,portrait,variant) {
       if(object.isMesh){object.material.dispose();object.geometry.dispose();}
     });
   }
-  return {pose,dispose,rig,front,base,shadow,printedFace:front.userData.printedFace};
+  return {pose,dispose,setCornerExtent,rig,front,base,shadow,printedFace:front.userData.printedFace};
 }
 
 export function createStudio() {
