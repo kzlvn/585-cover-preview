@@ -136,11 +136,13 @@ function frameScene(width,height){
  const fullSpan=Math.max(12.5,16.1/aspect);
  // Keep the turning cover in frame, then follow the tree as it rises.
  const focus=mobileTree(width,height)?THREE.MathUtils.smoothstep(state.open,.24,1):0;
- const span=THREE.MathUtils.lerp(fullSpan,14.4,focus);
+ const span=THREE.MathUtils.lerp(fullSpan,9.6,focus);
  camera.left=-span*aspect/2;
  camera.right=span*aspect/2;
- camera.top=span/2;
- camera.bottom=-span/2;
+ // Leave space below the presents for the light switch.
+ const centerY=-.95*focus;
+ camera.top=centerY+span/2;
+ camera.bottom=centerY-span/2;
  camera.updateProjectionMatrix();
  frameRecipient(width,height);
  if(coverIntro && state.open<1 && diagnostics.phase!=='waiting' && diagnostics.phase!=='loading'){
@@ -176,7 +178,7 @@ function resetOpening(){
  Object.assign(state,{motion:0,fall:0,warm:0,dark:0,open:0,yaw:Math.PI/2,pitch:-.3,roll:0});poseTime=-1;
  diagnostics.phase='waiting';diagnostics.progress=0;
  stage.dataset.phase='waiting';stage.dataset.elapsed='0.000';
- play.textContent='Открыть открытку';controls.reset();updateScene();
+ if(play)play.textContent='Открыть открытку';controls.reset();updateScene();
 }
 
 function toggleOpening(){
@@ -196,7 +198,7 @@ function playOpening(){
  coverIntro?.begin(bookFold.coverFace,camera);
  diagnostics.phase='rise';diagnostics.progress=0;
  stage.dataset.phase='rise';stage.dataset.elapsed='0.000';updateScene();
- play.textContent='В начало';
+ if(play)play.textContent='В начало';
  if(reduced.matches){
   showOpenedScene();return;
  }
@@ -234,7 +236,7 @@ function setup(){
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.AgXToneMapping;renderer.toneMappingExposure=1.0;
  renderer.shadowMap.enabled=false;
- renderer.domElement.setAttribute('aria-label','Открыть бумажную открытку. Нажмите на неё или используйте кнопку вверху.');renderer.domElement.tabIndex=0;stage.append(renderer.domElement);
+ renderer.domElement.setAttribute('aria-label','Открыть бумажную открытку. Нажмите на обложку.');renderer.domElement.tabIndex=0;stage.append(renderer.domElement);
  scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-8,8,6,-6,.1,90);camera.position.set(0,12.1,18.4);
  if(embeddedPreview)camera.zoom=paperComposition?1.12:1.65;
  controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,3.25,-.4);
@@ -254,7 +256,7 @@ function setup(){
   }
   if(e.pointerType==='touch')return;const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);raycaster.setFromCamera(pointer,camera);preview(bookFold.hit(raycaster));});
  renderer.domElement.addEventListener('pointerleave',()=>coverIntro?coverIntro.pointer.set(0,0):preview(false));
- play.addEventListener('focus',()=>preview(true));play.addEventListener('blur',()=>preview(false));play.addEventListener('mouseenter',()=>preview(true));play.addEventListener('mouseleave',()=>preview(false));
+ play?.addEventListener('focus',()=>preview(true));play?.addEventListener('blur',()=>preview(false));play?.addEventListener('mouseenter',()=>preview(true));play?.addEventListener('mouseleave',()=>preview(false));
 
  renderer.domElement.addEventListener('pointerdown',e=>{pointerStart={x:e.clientX,y:e.clientY};});
  renderer.domElement.addEventListener('pointerup',e=>{
@@ -280,7 +282,7 @@ function setup(){
   }
   composer.addPass(output);
  }
- play.addEventListener('click',toggleOpening);light.addEventListener('click',()=>setWarm(state.warm<.5));window.addEventListener('resize',resize);
+ play?.addEventListener('click',toggleOpening);light.addEventListener('click',()=>setWarm(state.warm<.5));window.addEventListener('resize',resize);
  document.addEventListener('visibilitychange',()=>{
   if(document.hidden){pausedForVisibility=!!timeline?.isActive();timeline?.pause();}
   else{if(pausedForVisibility)timeline.resume();pausedForVisibility=false;lastFrame=0;requestDraw();}
@@ -344,7 +346,7 @@ async function start(){
     const announce=()=>parent.postMessage({type:'popup-phase',phase:stage.dataset.phase},'*');
     new MutationObserver(announce).observe(stage,{attributes:true,attributeFilter:['data-phase']});
    }
-   ready=true;diagnostics.loaded=true;play.disabled=false;stage.classList.add('loaded');
+   ready=true;diagnostics.loaded=true;if(play)play.disabled=false;stage.classList.add('loaded');
    resetOpening();
    if(embeddedPreview)showOpenedScene();
    $('loading').remove();
@@ -399,7 +401,7 @@ async function start(){
    composer.render();
   }
   diagnostics.loaded=true;diagnostics.phase='waiting';diagnostics.nodes=info.nodes.length;diagnostics.morphCords=cords.length;
-  stage.dataset.phase='waiting';play.disabled=false;light.disabled=false;stage.classList.add('loaded');
+  stage.dataset.phase='waiting';if(play)play.disabled=false;light.disabled=false;stage.classList.add('loaded');
   if(embeddedPreview)showOpenedScene();else updateScene();
   $('loading').classList.add('done');setTimeout(()=>$('loading')?.remove(),700);
  }catch(error){console.error('Lantern popup:',error);diagnostics.error=String(error);if(parent!==window&&paperComposition)parent.postMessage({type:'popup-phase',phase:'error'},'*');$('loading')?.remove();$('error').hidden=false;}
