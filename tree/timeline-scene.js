@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createCoverIntro} from './cover/intro.js?v=13';
+import {createCoverIntro} from './cover/intro.js?v=14';
 import {GLTFLoader} from './vendor/585_GLTFLoader.js';
 import {DRACOLoader} from './vendor/585_DRACOLoader.js';
 import {OrbitControls} from './vendor/OrbitControls.js';

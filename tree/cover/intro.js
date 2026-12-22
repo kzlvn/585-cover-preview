@@ -35,9 +35,10 @@ export function createCoverIntro(renderer, reduced) {
     camera.aspect=width/height;
     camera.updateProjectionMatrix();
     scale=coverScale(camera,mobile.matches);
-    // Measure the 18 CSS pixels along the edge of the closed cover.
+    // Measure CSS pixels along the edge of the closed cover.
     const span=camera.getViewSize(camera.position.z,new THREE.Vector2());
-    const extent=18*span.y/(height*scale);
+    const cornerPx=mobile.matches ? 9 : 18;
+    const extent=cornerPx*span.y/(height*scale);
     if (!card || portrait!==mobile.matches) {
       card?.dispose();
       portrait=mobile.matches;
