@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createWhiteCard,createStudio,coverScale} from './card.js?v=4';
+import {createWhiteCard,createStudio,coverScale} from './card.js?v=5';
 
 export function createCoverIntro(renderer, reduced) {
   const {scene,camera}=createStudio();

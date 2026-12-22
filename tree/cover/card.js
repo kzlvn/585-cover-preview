@@ -150,8 +150,11 @@ export function paperOutline(width,height,extent) {
     const sy=corner<2 ? 1 : -1;
     for(let i=0;i<=12;i++){
       const angle=(corner+i/12)*Math.PI/2;
-      const x=sx*(width/2-extent)+extent*Math.cbrt(Math.cos(angle));
-      const y=sy*(height/2-extent)+extent*Math.cbrt(Math.sin(angle));
+      // Match the printed face's |x|³ + |y|³ = extent³ clip on both leaves.
+      const dx=Math.cos(angle),dy=Math.sin(angle);
+      const radius=extent/Math.cbrt(Math.abs(dx)**3+Math.abs(dy)**3);
+      const x=sx*(width/2-extent)+radius*dx;
+      const y=sy*(height/2-extent)+radius*dy;
       if(corner===0 && i===0)outline.moveTo(x,y);
       else outline.lineTo(x,y);
     }
