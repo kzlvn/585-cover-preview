@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {paperOutline} from './cover/card.js?v=5';
+import {paperOutline} from './cover/card.js?v=6';
 
 // One folded sheet. Only terrain follows the centre crease; moving cutouts stay rigid.
 // The original tree hinge, two local Z folds and garland morphs are preserved.

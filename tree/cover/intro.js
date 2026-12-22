@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createWhiteCard,createStudio,coverScale} from './card.js?v=5';
+import {createWhiteCard,createStudio,coverScale} from './card.js?v=6';
 
 export function createCoverIntro(renderer, reduced) {
   const {scene,camera}=createStudio();
@@ -35,9 +35,9 @@ export function createCoverIntro(renderer, reduced) {
     camera.aspect=width/height;
     camera.updateProjectionMatrix();
     scale=coverScale(camera,mobile.matches);
-    // A continuous corner extends farther along each side than a circular arc.
+    // Measure the 18 CSS pixels along the edge of the closed cover.
     const span=camera.getViewSize(camera.position.z,new THREE.Vector2());
-    const extent=1.42*18*span.y/(height*scale);
+    const extent=18*span.y/(height*scale);
     if (!card || portrait!==mobile.matches) {
       card?.dispose();
       portrait=mobile.matches;

@@ -208,14 +208,15 @@ export function createWhiteCard(scene,portrait,variant,extent=.006) {
   const shape = new THREE.Vector2(width,height);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,
-    uniforms:{shape:{value:shape},strength:{value:1}},
+    uniforms:{shape:{value:shape},strength:{value:1},cornerExtent:print.cornerExtent},
     vertexShader:`varying vec2 p;
       void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`uniform vec2 shape;uniform float strength;
+    fragmentShader:`uniform vec2 shape;uniform float strength,cornerExtent;
       varying vec2 p;
       float shade(vec2 pos,float softness){
-        vec2 delta=abs(pos)-shape*.5+softness*.65;
-        float d=length(max(delta,0.))+min(max(delta.x,delta.y),0.)-softness*.65;
+        vec2 delta=abs(pos)-shape*.5+cornerExtent;
+        vec2 q=max(delta,vec2(0.));
+        float d=pow(dot(q*q,q),1./3.)+min(max(delta.x,delta.y),0.)-cornerExtent;
         return 1.-smoothstep(-softness,softness*1.65,d);
       }
       void main(){

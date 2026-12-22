@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {createCoverIntro} from './cover/intro.js?v=12';
+import {createCoverIntro} from './cover/intro.js?v=13';
 import {GLTFLoader} from './vendor/585_GLTFLoader.js';
 import {DRACOLoader} from './vendor/585_DRACOLoader.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
@@ -11,7 +11,7 @@ import {createSnowfall} from './snowfall.js?v=9';
 import {createTreeTopStar} from './tree-star.js?v=80';
 import {loadReferenceLighting} from './reference-lighting.js?v=80';
 import {createReferenceBulbs} from './reference-bulbs.js?v=80';
-import {createBookFold,splitSpine} from './timeline-fold.js?v=127';
+import {createBookFold,splitSpine} from './timeline-fold.js?v=128';
 
 const $=id=>document.getElementById(id),stage=$('stage'),play=$('play-scene'),light=$('light');
 const paperComposition=window.postcardComposition;
